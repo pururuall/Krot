@@ -1,0 +1,278 @@
+<Window x:Class="SwExcelBomChecker.UI.EdgeDockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Krot — SwExcelBomChecker Dock"
+        Width="345"
+        Height="350"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <Style x:Key="ExcelOrbStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Stroke" Value="#1E293B" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="Fill" Value="#64748B" />
+        </Style>
+
+        <Style x:Key="DockIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#252830" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#475569" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E4552" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Прозрачный контейнер фиксированного размера для плавной анимации без перестройки Win32-окна -->
+    <Grid x:Name="RootCanvas" Background="Transparent">
+
+        <!-- 1. Свёрнутая пилюля у края экрана -->
+        <Border x:Name="PillContainer"
+                Width="26"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Background="{Binding DockBackgroundBrush}"
+                BorderBrush="{Binding DockBorderBrush}"
+                BorderThickness="1,1,0,1"
+                CornerRadius="12,0,0,12"
+                Padding="0,10"
+                RenderTransformOrigin="1,0.5">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="PillTransform" X="0" />
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.55" />
+            </Border.Effect>
+
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Индикатор Excel: стопка наложенных шариков -->
+                <StackPanel ToolTip="{Binding ExcelStatusText}" HorizontalAlignment="Center">
+                    <Ellipse>
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse" BasedOn="{StaticResource ExcelOrbStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExcelOrb4Active}" Value="True">
+                                        <Setter Property="Fill" Value="#22C55E" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <Ellipse Margin="0,-5,0,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse" BasedOn="{StaticResource ExcelOrbStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExcelOrb3Active}" Value="True">
+                                        <Setter Property="Fill" Value="#22C55E" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <Ellipse Margin="0,-5,0,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse" BasedOn="{StaticResource ExcelOrbStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExcelOrb2Active}" Value="True">
+                                        <Setter Property="Fill" Value="#22C55E" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <Ellipse Margin="0,-5,0,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse" BasedOn="{StaticResource ExcelOrbStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExcelOrb1Active}" Value="True">
+                                        <Setter Property="Fill" Value="#22C55E" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </StackPanel>
+
+                <!-- Разделитель -->
+                <Border Height="1" Width="12" Background="{Binding DockBorderBrush}" Margin="0,8,0,8" />
+
+                <!-- Индикатор SolidWorks: один шарик -->
+                <Ellipse Width="12" Height="12" Stroke="#1E293B" StrokeThickness="1.5" ToolTip="{Binding SolidWorksStatusText}">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="#64748B" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSolidWorksRunning}" Value="True">
+                                    <Setter Property="Fill" Value="#EF4444" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. Выезжающая мини-панель управления -->
+        <Border x:Name="ExpandedPanel"
+                Width="312"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Background="{Binding DockBackgroundBrush}"
+                BorderBrush="{Binding DockBorderBrush}"
+                BorderThickness="1,1,0,1"
+                CornerRadius="12,0,0,12"
+                Padding="14"
+                Opacity="0"
+                IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="PanelTransform" X="330" />
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="4" Opacity="0.65" />
+            </Border.Effect>
+
+            <StackPanel>
+                <!-- Заголовок + кнопки -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="pack://application:,,,/Resources/Icons/krot-icon.png"
+                           Width="28"
+                           Height="28"
+                           Margin="0,0,8,0"
+                           VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Krot" FontWeight="Bold" FontSize="13.5" Foreground="{Binding DockPrimaryTextBrush}" />
+                        <TextBlock Text="Быстрая сверка сборки" FontSize="11" Foreground="{Binding DockSecondaryTextBrush}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Style="{StaticResource DockIconButtonStyle}"
+                            Command="{Binding OpenLastReportCommand}"
+                            ToolTip="Открыть последний отчёт"
+                            Content="📊"
+                            Margin="0,0,5,0" />
+
+                    <Button Grid.Column="3"
+                            Style="{StaticResource DockIconButtonStyle}"
+                            Command="{Binding TogglePinCommand}"
+                            ToolTip="{Binding PinTooltip}"
+                            Margin="0,0,5,0">
+                        <TextBlock Text="📌">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Opacity" Value="0.55" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                            <Setter Property="Opacity" Value="1" />
+                                            <Setter Property="Foreground" Value="#818CF8" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+
+                    <Button Grid.Column="4"
+                            Style="{StaticResource DockIconButtonStyle}"
+                            Command="{Binding OpenSettingsCommand}"
+                            ToolTip="Расширенные настройки"
+                            Content="⚙" />
+                </Grid>
+
+                <!-- Статусы SolidWorks и Excel -->
+                <Border Background="{Binding DockCardBrush}" BorderBrush="{Binding DockBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="9,7" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="#64748B" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSolidWorksRunning}" Value="True">
+                                                <Setter Property="Fill" Value="#EF4444" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding SolidWorksStatusText}" FontSize="12" Foreground="{Binding DockPrimaryTextBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="#64748B" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ExcelOrb1Active}" Value="True">
+                                                <Setter Property="Fill" Value="#22C55E" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding ExcelStatusText}" FontSize="12" Foreground="{Binding DockPrimaryTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Базовые переключатели -->
+                <TextBlock Text="Включить в сверку:" FontSize="11.5" Foreground="{Binding DockSecondaryTextBrush}" Margin="0,0,0,6" />
+                <StackPanel Margin="0,0,0,10">
+                    <CheckBox Content="Детали" Foreground="{Binding DockPrimaryTextBrush}" IsChecked="{Binding IncludeDetails, Mode=TwoWay}" Margin="0,0,0,5" />
+                    <CheckBox Content="Сборочные единицы" Foreground="{Binding DockPrimaryTextBrush}" IsChecked="{Binding IncludeAssemblies, Mode=TwoWay}" Margin="0,0,0,5" />
+                    <CheckBox Content="Комплектующие" Foreground="{Binding DockPrimaryTextBrush}" IsChecked="{Binding IncludePurchased, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                    <Border Height="1" Background="{Binding DockBorderBrush}" Margin="0,0,0,8" />
+
+                    <CheckBox Content="Унифицировать кириллицу/латиницу" Foreground="{Binding DockPrimaryTextBrush}" IsChecked="{Binding UnifyCyrillicLatin, Mode=TwoWay}" Margin="0,0,0,5" />
+                    <CheckBox Content="Только наименование (без кол-ва)" Foreground="{Binding DockPrimaryTextBrush}" IsChecked="{Binding CompareNamesOnly, Mode=TwoWay}" Margin="0" />
+                </StackPanel>
+
+                <!-- Кнопка запуска -->
+                <Button Content="↻  ЗАПУСТИТЬ СВЕРКУ"
+                        Style="{StaticResource PrimaryCtaButtonStyle}"
+                        Command="{Binding RunComparisonCommand}"
+                        Padding="12,10" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

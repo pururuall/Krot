@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SwExcelBomChecker.App", "src\SwExcelBomChecker.App\SwExcelBomChecker.App.csproj", "{A8E4B7C2-1D44-4F90-9A11-3F7E5B881001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SwExcelBomChecker.Tests", "tests\SwExcelBomChecker.Tests\SwExcelBomChecker.Tests.csproj", "{B9F5C8D3-2E55-4A01-8B22-4E8F6C992002}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A8E4B7C2-1D44-4F90-9A11-3F7E5B881001}.Debug|x64.ActiveCfg = Debug|x64
+		{A8E4B7C2-1D44-4F90-9A11-3F7E5B881001}.Debug|x64.Build.0 = Debug|x64
+		{A8E4B7C2-1D44-4F90-9A11-3F7E5B881001}.Release|x64.ActiveCfg = Release|x64
+		{A8E4B7C2-1D44-4F90-9A11-3F7E5B881001}.Release|x64.Build.0 = Release|x64
+		{B9F5C8D3-2E55-4A01-8B22-4E8F6C992002}.Debug|x64.ActiveCfg = Debug|x64
+		{B9F5C8D3-2E55-4A01-8B22-4E8F6C992002}.Debug|x64.Build.0 = Debug|x64
+		{B9F5C8D3-2E55-4A01-8B22-4E8F6C992002}.Release|x64.ActiveCfg = Release|x64
+		{B9F5C8D3-2E55-4A01-8B22-4E8F6C992002}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

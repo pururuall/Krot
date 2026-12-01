@@ -1,0 +1,708 @@
+<Window x:Class="SwExcelBomChecker.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:SwExcelBomChecker.UI.ViewModels"
+        xmlns:models="clr-namespace:SwExcelBomChecker.Models"
+        Title="Krot — Настройки"
+        Icon="pack://application:,,,/Resources/Icons/app_icon.ico"
+        Width="860"
+        Height="680"
+        MinWidth="740"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B0B0E"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Window.Resources>
+        <!-- Переключатель в стиле Ejik -->
+        <Style x:Key="ModernToggleSwitchStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track"
+                                Width="42"
+                                Height="22"
+                                CornerRadius="11"
+                                Background="#2D2E38"
+                                Padding="2"
+                                VerticalAlignment="Center">
+                            <Ellipse x:Name="Thumb"
+                                     Width="18"
+                                     Height="18"
+                                     Fill="White"
+                                     HorizontalAlignment="Left" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#6366F1" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Кнопки левого меню в стиле Ejik -->
+        <Style x:Key="SidebarNavButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#A1A1AA" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#17171C" />
+                                <Setter Property="Foreground" Value="#F4F4F5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#A1A1AA" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#141419" />
+            <Setter Property="BorderBrush" Value="#23242D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="206" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ (в стиле Ejik с Кротом) -->
+        <Border Grid.Column="0" Background="#101014" BorderBrush="#1F2028" BorderThickness="0,0,1,0" Padding="12,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Маскот Крот + название и версия -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,18">
+                    <Image Source="pack://application:,,,/Resources/Icons/krot-icon.png"
+                           Width="42"
+                           Height="42"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Krot" FontWeight="SemiBold" FontSize="14" Foreground="White" />
+                        <TextBlock Text="{Binding CurrentVersionText}" FontSize="10.5" Foreground="#71717A" Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Разделы меню -->
+                <StackPanel Grid.Row="1">
+                    <Button Command="{Binding SelectSectionCommand}" CommandParameter="{x:Static vm:SettingsSection.General}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsGeneralActive}" Value="True">
+                                        <Setter Property="Background" Value="#1C1C22" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="⚙   Общее" />
+                    </Button>
+
+                    <Button Command="{Binding SelectSectionCommand}" CommandParameter="{x:Static vm:SettingsSection.Excel}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsExcelActive}" Value="True">
+                                        <Setter Property="Background" Value="#1C1C22" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="📊   Excel" />
+                    </Button>
+
+                    <Button Command="{Binding SelectSectionCommand}" CommandParameter="{x:Static vm:SettingsSection.SolidWorks}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSolidWorksActive}" Value="True">
+                                        <Setter Property="Background" Value="#1C1C22" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="🧊   SolidWorks" />
+                    </Button>
+
+                    <Button Command="{Binding SelectSectionCommand}" CommandParameter="{x:Static vm:SettingsSection.Comparison}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsComparisonActive}" Value="True">
+                                        <Setter Property="Background" Value="#1C1C22" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="⚖   Сверка" />
+                    </Button>
+
+                    <Button Command="{Binding SelectSectionCommand}" CommandParameter="{x:Static vm:SettingsSection.Updates}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsUpdatesActive}" Value="True">
+                                        <Setter Property="Background" Value="#1C1C22" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔄   Обновления" />
+                            <Ellipse Width="7" Height="7" Fill="#6366F1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                     Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Низ боковой панели -->
+                <StackPanel Grid.Row="2">
+                    <TextBlock Text="Настройки сохраняются сразу"
+                               Foreground="#52525B"
+                               FontSize="10.5"
+                               Margin="6,0,0,8" />
+                    <Button Command="{Binding ExitApplicationCommand}"
+                            HorizontalContentAlignment="Left"
+                            Padding="10,8"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            BorderThickness="0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <TextBlock Text="⏻   Выйти из Krot" Foreground="#F87171" FontSize="12.5" FontWeight="SemiBold" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#2A1416" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ПРАВАЯ ОБЛАСТЬ СОДЕРЖИМОГО -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <StackPanel>
+
+                <!-- РАЗДЕЛ 1: ОБЩЕЕ -->
+                <StackPanel Visibility="{Binding IsGeneralActive, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Общее" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Расположение боковой пилюли, цвет и системное поведение" FontSize="12" Foreground="#71717A" Margin="0,3,0,14" />
+
+                    <!-- Карточка превью пилюли -->
+                    <Border Style="{StaticResource SettingsCardStyle}" Padding="0" Height="112" Background="#121318">
+                        <Grid>
+                            <!-- Макет пилюли слева -->
+                            <Border Width="22" Height="68" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="{Binding PreviewDockBrush}" BorderBrush="#475569" BorderThickness="0,1,1,1" CornerRadius="0,10,10,0"
+                                    Visibility="{Binding IsLeftSide, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="#22C55E" />
+                                    <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,-3,0,0" />
+                                    <Ellipse Width="8" Height="8" Fill="#64748B" Margin="0,-3,0,0" />
+                                    <Border Height="1" Width="10" Background="#475569" Margin="0,5,0,5" />
+                                    <Ellipse Width="8" Height="8" Fill="#EF4444" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Макет пилюли справа -->
+                            <Border Width="22" Height="68" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Background="{Binding PreviewDockBrush}" BorderBrush="#475569" BorderThickness="1,1,0,1" CornerRadius="10,0,0,10"
+                                    Visibility="{Binding IsRightSide, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="#22C55E" />
+                                    <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,-3,0,0" />
+                                    <Ellipse Width="8" Height="8" Fill="#64748B" Margin="0,-3,0,0" />
+                                    <Border Height="1" Width="10" Background="#475569" Margin="0,5,0,5" />
+                                    <Ellipse Width="8" Height="8" Fill="#EF4444" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Превью пилюли и выбранного цвета"
+                                       Foreground="#71717A"
+                                       FontSize="11.5"
+                                       VerticalAlignment="Bottom"
+                                       HorizontalAlignment="Left"
+                                       Margin="14,0,0,10" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Карточка цвета пилюли -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Цвет пилюли и выезжающей панели" FontSize="13.5" FontWeight="Medium" Foreground="White" />
+                            <TextBlock Text="Выберите цвет из готовой палитры или подберите свой. Текст адаптируется автоматически"
+                                       Foreground="#71717A" FontSize="11.5" Margin="0,3,0,12" TextWrapping="Wrap" />
+
+                            <WrapPanel VerticalAlignment="Center">
+                                <ItemsControl ItemsSource="{Binding ColorSwatches}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.SelectSwatchCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{Binding Name}"
+                                                    Margin="0,0,8,4"
+                                                    Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Width="32" Height="32" CornerRadius="16" Padding="2" BorderThickness="2">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="BorderBrush" Value="#2D2E38" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                            <Setter Property="BorderBrush" Value="#818CF8" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Ellipse Fill="{Binding FillBrush}" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Радужный кружок для выбора произвольного цвета -->
+                                <Button Command="{Binding OpenCustomColorPickerCommand}"
+                                        ToolTip="Подобрать свой цвет (RGB)"
+                                        Margin="2,0,0,4"
+                                        Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="32" Height="32" CornerRadius="16" Padding="2" BorderBrush="#3F4252" BorderThickness="2">
+                                                <Ellipse>
+                                                    <Ellipse.Fill>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#EF4444" Offset="0.0" />
+                                                            <GradientStop Color="#F59E0B" Offset="0.25" />
+                                                            <GradientStop Color="#22C55E" Offset="0.5" />
+                                                            <GradientStop Color="#3B82F6" Offset="0.75" />
+                                                            <GradientStop Color="#A855F7" Offset="1.0" />
+                                                        </LinearGradientBrush>
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Основные настройки экрана и поведения -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <!-- Монитор -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Монитор отображения" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Выберите экран, у края которого появляется пилюля" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding AvailableMonitors}"
+                                          SelectedValuePath="DeviceName"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValue="{Binding SelectedMonitorDeviceName, Mode=TwoWay}"
+                                          Width="235"
+                                          Height="32" />
+                                <Button Grid.Column="2"
+                                        Content="↻"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding RefreshMonitorsCommand}"
+                                        ToolTip="Обновить список мониторов"
+                                        Padding="9,5"
+                                        Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,15" />
+
+                            <!-- Сторона экрана -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Сторона экрана" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="У какого края монитора крепится и выезжает панель" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="#0E0F13" BorderBrush="#262730" BorderThickness="1" CornerRadius="8" Padding="3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Левый край" Command="{Binding SetSideCommand}" CommandParameter="{x:Static models:DockEdgeSide.Left}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLeftSide}" Value="True">
+                                                            <Setter Property="Background" Value="#252732" />
+                                                            <Setter Property="Foreground" Value="#FFFFFF" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <Button Content="Правый край" Command="{Binding SetSideCommand}" CommandParameter="{x:Static models:DockEdgeSide.Right}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRightSide}" Value="True">
+                                                            <Setter Property="Background" Value="#252732" />
+                                                            <Setter Property="Foreground" Value="#FFFFFF" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,15" />
+
+                            <!-- Автоскрытие -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Скрывать пилюлю за край экрана" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Полностью прячется, пока не наведёте курсор на край экрана в её зоне" Foreground="#71717A" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding AutoHideDock, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,15" />
+
+                            <!-- Вертикальное положение -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="165" />
+                                    <ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Высота на экране" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Позиция пилюли по вертикали (10% — верх, 90% — низ)" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Slider Grid.Column="1" Minimum="10" Maximum="90" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Value="{Binding DockVerticalPercent, Mode=TwoWay}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding DockVerticalPercent, StringFormat='{}{0}%'}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,15" />
+
+                            <!-- Topmost -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Окно отчёта поверх всех окон" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Держит таблицу поверх SolidWorks при вращении 3D-модели" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Topmost, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,15" />
+
+                            <!-- Автозапуск -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Запускать вместе с Windows" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Фоновый запуск при входе в систему без прав администратора" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- РАЗДЕЛ 2: EXCEL -->
+                <StackPanel Visibility="{Binding IsExcelActive, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Excel" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Настройка столбцов спецификации и справочного описания" FontSize="12" Foreground="#71717A" Margin="0,3,0,14" />
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,14">
+                                <StackPanel Width="95" Margin="0,0,12,8">
+                                    <TextBlock Text="Ключ (Обозн.)" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelKeyColumn, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                                <StackPanel Width="95" Margin="0,0,12,8">
+                                    <TextBlock Text="Справка (Наим.)" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelReferenceColumn, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                                <StackPanel Width="95" Margin="0,0,12,8">
+                                    <TextBlock Text="Тип связи" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelCategoryColumn, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                                <StackPanel Width="95" Margin="0,0,12,8">
+                                    <TextBlock Text="Количество" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelQuantityColumn, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                                <StackPanel Width="70" Margin="0,0,12,8">
+                                    <TextBlock Text="ЕИ" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelUnitColumn, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                                <StackPanel Width="90" Margin="0,0,0,8">
+                                    <TextBlock Text="Старт строка" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ExcelStartRowText, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,14" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Показывать столбец B («Наименование»)" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Отображается исключительно как справочное описание в отчёте и CSV; на сверку не влияет" Foreground="#71717A" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowReferenceColumn, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- РАЗДЕЛ 3: SOLIDWORKS -->
+                <StackPanel Visibility="{Binding IsSolidWorksActive, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="SolidWorks" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Чтение свойств и обход дерева компонентов сборки" FontSize="12" Foreground="#71717A" Margin="0,3,0,14" />
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Приоритет свойств ключа сравнения (через запятую):" Foreground="#A1A1AA" FontSize="12" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SwKeyPropertiesText, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Свойства раздела / категории (через запятую):" Foreground="#A1A1AA" FontSize="12" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SwCategoryPropertiesText, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Ключевые слова пути для автоопределения покупных:" Foreground="#A1A1AA" FontSize="12" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SwPurchasedKeywordsText, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,16" />
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,14" />
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Брать напрямую имя файла без расширения" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Пропускать чтение пользовательских свойств при формировании ключа" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding UseFileNameOnly, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Учитывать «Исключить из спецификации» (ExcludeFromBOM)" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Пропускать компоненты, исключённые из спецификации в свойствах компонента" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding RespectExcludeFromBom, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Рекурсивный обход всех уровней подсборок" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="При выключении читается только верхний уровень дерева" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding RecursiveTraversal, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- РАЗДЕЛ 4: СВЕРКА -->
+                <StackPanel Visibility="{Binding IsComparisonActive, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Сверка" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Нормализация строк и правила сопоставления позиций" FontSize="12" Foreground="#71717A" Margin="0,3,0,14" />
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Унифицировать похожие буквы кириллицы и латиницы" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Приводит А/A, В/B, С/C, Е/E, К/K, М/M, Н/H, О/O, Р/P, Т/T, Х/X к единому виду" Foreground="#71717A" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding UnifyCyrillicLatin, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,16" />
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Игнорировать регистр букв" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Сравнение ключей без учёта заглавных и строчных букв" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding IgnoreCase, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Border Height="1" Background="#23242D" Margin="0,0,0,16" />
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Игнорировать расхождение категорий при совпадении ключа" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Если обозначение совпало, но в SW и Excel разные разделы — позиция всё равно сопоставится с пометкой в комментарии" Foreground="#71717A" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding IgnoreCategoryMismatchOnKeyMatch, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Button Content="Сбросить настройки по умолчанию"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding ResetDefaultsCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- РАЗДЕЛ 5: ОБНОВЛЕНИЯ (Автоматически с pururuall/Krot) -->
+                <StackPanel Visibility="{Binding IsUpdatesActive, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Обновления" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Автоматическое получение новых версий Krot из GitHub Releases" FontSize="12" Foreground="#71717A" Margin="0,3,0,14" />
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding CurrentVersionText, StringFormat='Текущая версия Krot: {0}'}" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="Репозиторий обновлений: pururuall/Krot (подключено автоматически)" Foreground="#71717A" FontSize="12" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Content="Проверить обновления"
+                                        Style="{StaticResource PrimaryCtaButtonStyle}"
+                                        Padding="14,7"
+                                        FontSize="12.5"
+                                        Command="{Binding CheckUpdatesCommand}" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Text="Проверять обновления автоматически при запуске" FontSize="13.5" FontWeight="Medium" />
+                                    <TextBlock Text="Тихая проверка нового релиза в фоне при старте программы" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding CheckUpdatesOnStartup, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Border Background="#0E0F13" BorderBrush="#23242D" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding UpdateStatusMessage}" Foreground="#E4E4E7" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding ReleaseNotesText}" Foreground="#A1A1AA" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Скачать и установить обновление"
+                                        Style="{StaticResource PrimaryCtaButtonStyle}"
+                                        Padding="14,7"
+                                        FontSize="12.5"
+                                        Margin="0,0,10,0"
+                                        Visibility="{Binding CanInstallUpdate, Converter={StaticResource BoolToVisibility}}"
+                                        Command="{Binding InstallUpdateCommand}" />
+                                <Button Content="Открыть релиз на GitHub"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Visibility="{Binding HasReleaseUrl, Converter={StaticResource BoolToVisibility}}"
+                                        Command="{Binding OpenReleasePageCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

@@ -1,0 +1,123 @@
+<Window x:Class="SwExcelBomChecker.UI.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Свой цвет пилюли"
+        Width="296"
+        Height="340"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#222328"
+        Foreground="#F4F4F5"
+        ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="170" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Квадрат насыщенности и яркости (SV) -->
+        <Grid x:Name="SvCanvas"
+              Grid.Row="0"
+              ClipToBounds="True"
+              Cursor="Cross"
+              MouseLeftButtonDown="SvCanvas_MouseDown"
+              MouseMove="SvCanvas_MouseMove"
+              MouseLeftButtonUp="SvCanvas_MouseUp">
+            <Border x:Name="HueBaseBorder" Background="#FF0000" CornerRadius="6" />
+            <Border CornerRadius="6">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FFFFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border CornerRadius="6">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0" />
+                        <GradientStop Color="#FF000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Canvas IsHitTestVisible="False">
+                <Ellipse x:Name="SvThumb" Width="14" Height="14" Stroke="White" StrokeThickness="2.5" Fill="Transparent" />
+            </Canvas>
+        </Grid>
+
+        <!-- Превью кружок + радужный слайдер оттенка (Hue) -->
+        <Grid Grid.Row="1" Margin="0,12,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Ellipse x:Name="PreviewOrb"
+                     Grid.Column="0"
+                     Width="30"
+                     Height="30"
+                     Stroke="#52525B"
+                     StrokeThickness="1"
+                     Margin="0,0,12,0" />
+
+            <Grid Grid.Column="1" VerticalAlignment="Center" Height="18">
+                <Border Height="12" CornerRadius="6">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FFFF0000" Offset="0.00" />
+                            <GradientStop Color="#FFFFFF00" Offset="0.17" />
+                            <GradientStop Color="#FF00FF00" Offset="0.33" />
+                            <GradientStop Color="#FF00FFFF" Offset="0.50" />
+                            <GradientStop Color="#FF0000FF" Offset="0.67" />
+                            <GradientStop Color="#FFFF00FF" Offset="0.83" />
+                            <GradientStop Color="#FFFF0000" Offset="1.00" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Slider x:Name="HueSlider"
+                        Minimum="0"
+                        Maximum="359.9"
+                        ValueChanged="HueSlider_ValueChanged"
+                        Background="Transparent"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <!-- R G B числовые поля -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBox x:Name="RBox" TextAlignment="Center" LostFocus="RgbBox_LostFocus" />
+                <TextBlock Text="R" HorizontalAlignment="Center" Foreground="#A1A1AA" FontSize="11" Margin="0,3,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBox x:Name="GBox" TextAlignment="Center" LostFocus="RgbBox_LostFocus" />
+                <TextBlock Text="G" HorizontalAlignment="Center" Foreground="#A1A1AA" FontSize="11" Margin="0,3,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBox x:Name="BBox" TextAlignment="Center" LostFocus="RgbBox_LostFocus" />
+                <TextBlock Text="B" HorizontalAlignment="Center" Foreground="#A1A1AA" FontSize="11" Margin="0,3,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Кнопки -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="1" Content="Отмена" Style="{StaticResource SecondaryButtonStyle}" IsCancel="True" Margin="0,0,8,0" Padding="12,5" />
+            <Button Grid.Column="2" Content="Применить" Style="{StaticResource PrimaryCtaButtonStyle}" IsDefault="True" Click="Apply_Click" Padding="14,5" />
+        </Grid>
+    </Grid>
+</Window>

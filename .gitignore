@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+*.log
+
+# NuGet / Packages
+packages/
+project.lock.json
+*.nuget.props
+*.nuget.targets
+project.assets.json
